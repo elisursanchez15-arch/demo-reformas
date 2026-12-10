@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Demo · Presupuesto orientativo y visita</title>
+  <meta name="claude:search" content="Demo interactiva para empresas de reformas: un formulario de obra en cuatro pasos da una horquilla de precio orientativa, filtra el contacto y reserva una visita. Una segunda vista muestra el panel de la empresa con la ficha de cada contacto, la agenda y la tabla de precios editable. Un enlace de prueba puede ponerle el nombre y la zona de una empresa durante unos días. Todos los datos son de ejemplo.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="demo-banner" role="note">
+    <strong>Demo con datos de ejemplo.</strong>
+    La empresa, los precios y los contactos son inventados. No se envía nada a nadie: todo se queda en este navegador.
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">◧</span>
+      <span id="brand-name">Reformas Ejemplo</span>
+    </div>
+    <nav class="view-switch" aria-label="Cambiar de vista">
+      <a href="#cliente" data-view="cliente">Lo que ve el cliente</a>
+      <a href="#empresa" data-view="empresa">Lo que recibe la empresa <span class="badge" id="nuevos-badge" hidden></span></a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="view-cliente" class="view" aria-live="polite"></section>
+    <section id="view-empresa" class="view" hidden></section>
+  </main>
+
+  <dialog id="dlg-privacidad">
+    <h2>Aviso de privacidad (borrador)</h2>
+    <p class="warn-box">Texto provisional, pendiente de revisión legal. No usar con clientes reales hasta revisarlo.</p>
+    <p><strong>Responsable:</strong> <span class="empresa-nombre">la empresa</span>.</p>
+    <p><strong>Para qué:</strong> preparar una estimación orientativa de la obra, contactar contigo sobre ella y, si lo pides, agendar una visita.</p>
+    <p><strong>Qué datos:</strong> los que escribes en el formulario: nombre, teléfono, correo, municipio y datos de la obra.</p>
+    <p><strong>Cuánto tiempo:</strong> mientras dure la gestión de tu obra y los plazos legales que correspondan.</p>
+    <p><strong>Tus derechos:</strong> acceso, rectificación, supresión, oposición, limitación y portabilidad, escribiendo a la empresa.</p>
+    <form method="dialog"><button class="btn">Cerrar</button></form>
+  </dialog>
+
+  <dialog id="dlg-ficha" class="dlg-wide"></dialog>
+
+  <script src="data.js"></script>
+  <script src="prueba.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

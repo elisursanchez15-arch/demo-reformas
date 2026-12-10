@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Crear enlace de prueba</title>
+  <meta name="claude:search" content="Formulario para crear un enlace de prueba de la demo de presupuestos para empresas de reformas: se escribe el nombre de la empresa, se marcan los municipios donde trabaja y cuántos días dura la prueba, y sale un enlace y un mensaje listos para copiar o mandar por WhatsApp.">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    main { max-width: 680px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+    .zonas { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+    .zonas .choice { padding: .6rem .75rem; font-size: .92rem; }
+    .dias { display: flex; gap: .5rem; flex-wrap: wrap; }
+    .dias .choice { padding: .55rem 1rem; }
+    .salida textarea { min-height: 170px; font-size: .95rem; }
+    .enlace { overflow-wrap: anywhere; font-size: .85rem; background: var(--accent-soft); border-radius: 10px; padding: .6rem .75rem; }
+    .btns { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .6rem; }
+    .btns .btn { min-height: 44px; display: inline-flex; align-items: center; text-decoration: none; }
+    .hechos li { margin: .35rem 0; }
+    .hechos .fin { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Crear enlace de prueba</h1>
+    <p class="lead">Para dejarle la demo a una empresa unos días. Le sale con su nombre y su zona, y deja de funcionar cuando acaba la prueba.</p>
+
+    <form class="card" id="f" novalidate>
+      <div class="field">
+        <label for="empresa">Nombre de la empresa</label>
+        <input type="text" id="empresa" maxlength="60" autocomplete="off" required>
+      </div>
+
+      <div class="field">
+        <span class="label">Municipios donde trabaja</span>
+        <div class="choice-grid zonas" id="zonas"></div>
+        <div class="hint">Si no marcas ninguno, se usa la zona de ejemplo de la demo.</div>
+      </div>
+
+      <div class="field">
+        <span class="label">Cuánto dura la prueba</span>
+        <div class="dias" id="dias"></div>
+      </div>
+
+      <div class="field">
+        <label for="contacto">Tu nombre y teléfono</label>
+        <input type="text" id="contacto" maxlength="80" placeholder="Por ejemplo: Dani, 600 000 000">
+        <div class="hint">Le sale a la empresa cuando termina la prueba, para que sepa a quién llamar. Se recuerda en este móvil.</div>
+      </div>
+
+      <p class="error" id="err" hidden></p>
+      <div class="actions"><span></span><button class="btn btn-primary" type="submit">Crear enlace</button></div>
+    </form>
+
+    <section class="card salida" id="salida" hidden>
+      <h2>Listo para mandar</h2>
+      <p class="small" id="resumen"></p>
+      <p class="enlace" id="enlace"></p>
+      <div class="btns">
+        <button class="btn" type="button" id="copiar-enlace">Copiar enlace</button>
+        <a class="btn" id="abrir" target="_blank" rel="noopener">Probar el enlace</a>
+      </div>
+      <div class="field">
+        <label for="mensaje">Mensaje para la empresa</label>
+        <textarea id="mensaje"></textarea>
+      </div>
+      <div class="btns">
+        <button class="btn btn-primary" type="button" id="copiar-msg">Copiar mensaje</button>
+        <a class="btn" id="wa" target="_blank" rel="noopener">Abrir en WhatsApp</a>
+      </div>
+    </section>
+
+    <section class="card" id="lista" hidden>
+      <h2>Enlaces creados en este móvil</h2>
+      <ul class="hechos" id="hechos"></ul>
+    </section>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="prueba.js"></script>
+  <script>
+  {
+    const $ = (s) => document.querySelector(s);
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const fecha = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString("es-ES", { day: "numeric", month: "long" }); };
+    const leer = (k, def) => { try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch (e) { return def; } };
+    const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sin almacenamiento */ } };
+    const base = new URL("./", location.href).href;
+
+    $("#zonas").innerHTML = MUNICIPIOS_GC.map((m) =>
+      `<label class="choice"><input type="checkbox" name="zona" value="${esc(m)}"><span class="t">${esc(m)}</span></label>`).join("");
+    $("#dias").innerHTML = [7, 14, 30].map((n) =>
+      `<label class="choice"><input type="radio" name="dias" value="${n}" ${n === 14 ? "checked" : ""}><span class="t">${n} días</span></label>`).join("");
+    $("#contacto").value = leer("crearPrueba.contacto", "");
+
+    function pintarLista() {
+      const hechos = leer("crearPrueba.hechos", []);
+      $("#lista").hidden = !hechos.length;
+      const hoy = iso(new Date());
+      $("#hechos").innerHTML = hechos.map((h) =>
+        `<li><a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(h.empresa)}</a>
+         <span class="${h.hasta < hoy ? "fin" : ""}">· ${h.hasta < hoy ? "terminó" : "hasta"} el ${esc(fecha(h.hasta))}</span></li>`).join("");
+    }
+
+    async function copiar(texto, boton) {
+      const orig = boton.textContent;
+      try { await navigator.clipboard.writeText(texto); boton.textContent = "Copiado"; }
+      catch (e) { boton.textContent = "Mantén pulsado el texto para copiarlo"; }
+      setTimeout(() => { boton.textContent = orig; }, 2200);
+    }
+
+    $("#f").addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      const empresa = $("#empresa").value.trim().replace(/\s+/g, " ");
+      if (!empresa) { $("#err").textContent = "Escribe el nombre de la empresa."; $("#err").hidden = false; $("#empresa").focus(); return; }
+      $("#err").hidden = true;
+      const zona = [...document.querySelectorAll("input[name=zona]:checked")].map((i) => i.value);
+      const dias = Number(document.querySelector("input[name=dias]:checked").value);
+      const contacto = $("#contacto").value.trim().replace(/\s+/g, " ");
+      guardar("crearPrueba.contacto", contacto);
+      const fin = new Date(); fin.setDate(fin.getDate() + dias);
+      const hasta = iso(fin);
+      const url = enlacePrueba(base, { empresa, zona, hasta, contacto });
+
+      $("#resumen").textContent = `${empresa} · ${zona.length ? zona.join(", ") : "zona de ejemplo"} · hasta el ${fecha(hasta)}`;
+      $("#enlace").textContent = url;
+      $("#abrir").href = url;
+      $("#mensaje").value =
+`Hola, como te comenté, aquí tienes la demo para que la pruebes con calma hasta el ${fecha(hasta)}:
+
+${url}
+
+Ábrela en el móvil. En «Lo que ve el cliente» haces de cliente que pide presupuesto. En «Lo que recibe la empresa» ves la ficha del contacto, la agenda de visitas y puedes poner tus precios.
+
+Los precios y contactos que salen son de ejemplo y no se envía nada a nadie: todo se queda en tu móvil. Cualquier duda, me dices.`;
+      $("#wa").href = "https://wa.me/?text=" + encodeURIComponent($("#mensaje").value);
+      $("#salida").hidden = false;
+      $("#salida").scrollIntoView({ behavior: "smooth", block: "start" });
+
+      const hechos = leer("crearPrueba.hechos", []).filter((h) => h.empresa !== empresa);
+      hechos.unshift({ empresa, hasta, url });
+      guardar("crearPrueba.hechos", hechos.slice(0, 40));
+      pintarLista();
+    });
+
+    $("#mensaje").addEventListener("input", () => { $("#wa").href = "https://wa.me/?text=" + encodeURIComponent($("#mensaje").value); });
+    $("#copiar-enlace").addEventListener("click", (e) => copiar($("#enlace").textContent, e.currentTarget));
+    $("#copiar-msg").addEventListener("click", (e) => copiar($("#mensaje").value, e.currentTarget));
+    pintarLista();
+  }
+  </script>
+</body>
+</html>
