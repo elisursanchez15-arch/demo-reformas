@@ -42,3 +42,7 @@ La horquilla es la estimación central −10 % / +15 %, redondeada a centenas. A
 - Sigue sin haber servidor: cada empresa prueba en su propio móvil, con datos de ejemplo, y no se envía nada a nadie. No sirve todavía para recibir clientes reales (falta la revisión legal del aviso de privacidad).
 - La fecha se comprueba en el propio móvil, así que no es una protección fuerte: sirve para que la prueba tenga un final claro.
 - Los enlaces solo funcionan con la demo publicada en una web normal (por ejemplo GitHub Pages). En claude.ai no se pasan los datos del enlace.
+
+### Direcciones cortas
+
+`crear.html` da direcciones del tipo `dominio.com/reformas-tamaran/3g1au0sibdq`. El código del final guarda la fecha de fin, los municipios y una firma. `404.html` recoge esas direcciones y abre la demo con esos datos. El nombre se saca de la dirección, sin tildes. Los enlaces largos de antes (`?empresa=…`) siguen funcionando.
