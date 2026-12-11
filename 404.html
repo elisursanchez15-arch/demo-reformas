@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Abriendo la demo…</title>
+  <meta name="claude:search" content="Página de paso que abre la demo de presupuestos de reformas a partir de una dirección corta con el nombre de una empresa.">
+  <script>
+    // Direcciones cortas (dominio.com/empresa/codigo): se pasan a la demo como ?r=empresa/codigo.
+    (function () {
+      var base = location.hostname.endsWith("github.io") ? "/demo-reformas/" : "/";
+      var ruta = location.pathname.indexOf(base) === 0 ? location.pathname.slice(base.length) : location.pathname.slice(1);
+      location.replace(base + (ruta ? "?r=" + encodeURIComponent(decodeURIComponent(ruta)) : "") + location.hash);
+    })();
+  </script>
+</head>
+<body><p style="font-family:sans-serif;text-align:center;margin-top:3rem">Abriendo la demo…</p></body>
+</html>

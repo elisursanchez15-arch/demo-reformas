@@ -24,12 +24,13 @@
 <body>
   <main>
     <h1>Crear enlace de prueba</h1>
-    <p class="lead">Para dejarle la demo a una empresa unos días. Le sale con su nombre y su zona, y deja de funcionar cuando acaba la prueba.</p>
+    <p class="lead">Para dejarle la demo a una empresa unos días, en una dirección con su nombre. Le sale con su nombre y su zona, y deja de funcionar cuando acaba la prueba.</p>
 
     <form class="card" id="f" novalidate>
       <div class="field">
         <label for="empresa">Nombre de la empresa</label>
         <input type="text" id="empresa" maxlength="60" autocomplete="off" required>
+        <div class="hint" id="previa">La dirección llevará el nombre de la empresa.</div>
       </div>
 
       <div class="field">
@@ -41,12 +42,6 @@
       <div class="field">
         <span class="label">Cuánto dura la prueba</span>
         <div class="dias" id="dias"></div>
-      </div>
-
-      <div class="field">
-        <label for="contacto">Tu nombre y teléfono</label>
-        <input type="text" id="contacto" maxlength="80" placeholder="Por ejemplo: Dani, 600 000 000">
-        <div class="hint">Le sale a la empresa cuando termina la prueba, para que sepa a quién llamar. Se recuerda en este móvil.</div>
       </div>
 
       <p class="error" id="err" hidden></p>
@@ -93,7 +88,10 @@
       `<label class="choice"><input type="checkbox" name="zona" value="${esc(m)}"><span class="t">${esc(m)}</span></label>`).join("");
     $("#dias").innerHTML = [7, 14, 30].map((n) =>
       `<label class="choice"><input type="radio" name="dias" value="${n}" ${n === 14 ? "checked" : ""}><span class="t">${n} días</span></label>`).join("");
-    $("#contacto").value = leer("crearPrueba.contacto", "");
+    $("#empresa").addEventListener("input", () => {
+      const slug = slugEmpresa($("#empresa").value);
+      $("#previa").textContent = slug ? `Dirección: ${base}${slug}/… · Saldrá como «${nombreDeSlug(slug)}».` : "La dirección llevará el nombre de la empresa.";
+    });
 
     function pintarLista() {
       const hechos = leer("crearPrueba.hechos", []);
@@ -113,16 +111,14 @@
 
     $("#f").addEventListener("submit", (ev) => {
       ev.preventDefault();
-      const empresa = $("#empresa").value.trim().replace(/\s+/g, " ");
+      const empresa = nombreDeSlug(slugEmpresa($("#empresa").value));
       if (!empresa) { $("#err").textContent = "Escribe el nombre de la empresa."; $("#err").hidden = false; $("#empresa").focus(); return; }
       $("#err").hidden = true;
       const zona = [...document.querySelectorAll("input[name=zona]:checked")].map((i) => i.value);
       const dias = Number(document.querySelector("input[name=dias]:checked").value);
-      const contacto = $("#contacto").value.trim().replace(/\s+/g, " ");
-      guardar("crearPrueba.contacto", contacto);
       const fin = new Date(); fin.setDate(fin.getDate() + dias);
       const hasta = iso(fin);
-      const url = enlacePrueba(base, { empresa, zona, hasta, contacto });
+      const url = enlaceCorto(base, { empresa, zona, hasta });
 
       $("#resumen").textContent = `${empresa} · ${zona.length ? zona.join(", ") : "zona de ejemplo"} · hasta el ${fecha(hasta)}`;
       $("#enlace").textContent = url;
